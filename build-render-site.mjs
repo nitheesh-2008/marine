@@ -43,6 +43,51 @@ function cleanLinks(html) {
 }
 
 const cleanIndex = '<script>if (location.pathname.endsWith("/index.html")) { history.replaceState(history.state, "", location.pathname.slice(0, -"index.html".length) + location.search + location.hash); }</script>';
+const routeScript = [
+  "'use strict';",
+  '(() => {',
+  '  const routes = new Map(' + JSON.stringify([...routes]) + ');',
+  "  const attributes = ['href', 'src', 'poster', 'data-poster', 'data-src'];",
+  "  const selector = attributes.map(attribute => '[' + attribute + ']').join(',');",
+  "  const siteHosts = new Set([location.host, 'casarumnplab.in', 'www.casarumnplab.in']);",
+  '',
+  '  function updateReference(element, attribute) {',
+  '    const value = element.getAttribute(attribute);',
+  '    if (!value) return;',
+  "    const asset = value.match(/^(?:\\.\\/)?(assets\\/.*)$/);",
+  '    if (asset) {',
+  "      element.setAttribute(attribute, '/' + asset[1]);",
+  '      return;',
+  '    }',
+  "    if (attribute !== 'href' || !element.matches('a[href]')) return;",
+  "    const page = value.match(/^(?:(?:https?:\\/\\/([^/]+))?\\/|\\.\\/)?([^/?#]+)([?#].*)?$/i);",
+  '    if (!page || (page[1] && !siteHosts.has(page[1]))) return;',
+  '    const route = routes.get(page[2]);',
+  "    if (route) element.setAttribute('href', route + (page[3] ?? ''));",
+  '  }',
+  '',
+  '  function updateTree(root) {',
+  '    if (!root.querySelectorAll) return;',
+  '    if (root.matches?.(selector)) {',
+  '      for (const attribute of attributes) updateReference(root, attribute);',
+  '    }',
+  '    for (const element of root.querySelectorAll(selector)) {',
+  '      for (const attribute of attributes) updateReference(element, attribute);',
+  '    }',
+  '  }',
+  '',
+  '  updateTree(document);',
+  '  new MutationObserver(records => {',
+  '    for (const record of records) {',
+  '      if (record.attributeName) updateReference(record.target, record.attributeName);',
+  '      for (const node of record.addedNodes) updateTree(node);',
+  '    }',
+  '  }).observe(document.documentElement, {',
+  '    subtree: true, childList: true, attributes: true, attributeFilter: attributes,',
+  '  });',
+  '})();',
+  '',
+].join('\n');
 
 function formatContactForm(html) {
   let updated = false;
@@ -131,7 +176,9 @@ try {
     let html = route || name === '404.html' ? cleanLinks(source) : source;
 
     if (name === 'contact.html') html = formatContactForm(html);
-    if (route) html = html.replace(/<\/head>/i, cleanIndex + '$&');
+    if (route) {
+      html = html.replace(/<\/head>/i, cleanIndex + '<script defer src="/assets/site-routes.js"></script>$&');
+    }
 
     if (route && route !== '/') {
       const folder = join(stage, name.slice(0, -5));
@@ -144,6 +191,7 @@ try {
   }
 
   writeFileSync(join(stage, 'assets', 'contact-delivery.js'), formScript);
+  writeFileSync(join(stage, 'assets', 'site-routes.js'), routeScript);
   writeFileSync(join(stage, marker), '');
   if (existsSync(output)) rmSync(output, { recursive: true });
   renameSync(stage, output);
