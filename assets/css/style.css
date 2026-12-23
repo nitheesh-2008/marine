@@ -465,3 +465,18 @@ a.photo:hover img { transform: scale(1.03); }
 .project:hover .project__img--fig img { transform: none; }
 /* Card with a title only */
 .card--title h3 { margin: 14px 0 0; font-size: 19px; }
+
+/* Achievement badges and presentation artwork */
+.stat--badged { text-align: center; }
+.stat__badge { width: 106px; height: 106px; object-fit: contain; margin: 0 auto 14px; }
+.stats--2 .stat__badge { width: 80px; height: 80px; }
+.project__img--emblem { display: grid; place-items: center; aspect-ratio: 2 / 1; }
+.project__img--emblem img { width: min(100%, 146px); height: 100%; }
+.banner--reef { background: linear-gradient(90deg, rgba(8, 26, 45, .97), rgba(8, 26, 45, .6)), url("../img/coral-reef.webp") center 56% / cover, var(--navy); }
+.contact-location > img { width: 66px; height: auto; }
+.contact-location > div { margin-right: auto; }
+@media (max-width: 540px) {
+  .stat--badged { padding: 20px 10px; }
+  .stat--badged .stat__val { font-size: clamp(24px, 7vw, 32px); }
+  .stat__badge { width: 80px; height: 80px; }
+}
