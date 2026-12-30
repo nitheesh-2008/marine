@@ -56,6 +56,7 @@ const CONFIG = {
       <div class="header__inner">
         ${brand}
         <nav class="nav" aria-label="Main">${links}</nav>
+        <img class="header__au" src="assets/img/annamalai-university-logo.webp" alt="Annamalai University" width="891" height="250">
         <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-nav"><span></span><span></span><span></span></button>
       </div>`;
     const mobile = document.createElement("nav");
